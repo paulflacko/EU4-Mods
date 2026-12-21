@@ -1,0 +1,39 @@
+namespace = rs_test
+
+# Verstecktes Monats-Event: erhoeht den Zaehler, schreibt ins game.log
+# und plant sich selbst 30 Tage spaeter neu ein (Test 2 und 3).
+country_event = {
+	id = rs_test.1
+	title = rs_test.1.t
+	desc = rs_test.1.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = rs_test_running
+	}
+
+	immediate = {
+		change_variable = { which = rs_months value = 1 }
+		log = "[RS] Monat [Root.rs_months.GetValue] fuer [Root.GetName]"
+		country_event = { id = rs_test.1 days = 30 }
+	}
+
+	option = {
+		name = rs_test.1.a
+	}
+}
+
+# Sichtbares Event: zeigt den Zaehlerstand im Text.
+country_event = {
+	id = rs_test.2
+	title = rs_test.2.t
+	desc = rs_test.2.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs_test.2.a
+	}
+}

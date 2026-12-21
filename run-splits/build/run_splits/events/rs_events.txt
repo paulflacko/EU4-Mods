@@ -1,0 +1,141 @@
+# Run-Splits: Events. ERZEUGT von tools/generate.py, nicht von Hand bearbeiten.
+
+namespace = rs
+
+# Verstecktes Monats-Event: Zähler +1, Meilensteine prüfen, sich selbst neu einplanen.
+# Die Kette läuft, solange ein Profil gewählt ist. Das Flag rs_tick verhindert,
+# dass zwei Ketten parallel zählen: lief vor weniger als 25 Tagen schon ein Tick,
+# feuert dieses Event nicht und plant sich auch nicht neu ein.
+country_event = {
+	id = rs.1
+	title = rs.1.t
+	desc = rs.1.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = rs_profile_selected
+		NOT = {
+			AND = {
+				has_country_flag = rs_tick
+				NOT = { had_country_flag = { flag = rs_tick days = 25 } }
+			}
+		}
+	}
+
+	immediate = {
+		clr_country_flag = rs_tick
+		set_country_flag = rs_tick
+		if = {
+			limit = { has_country_flag = rs_running }
+			change_variable = { which = rs_months value = 1 }
+		}
+		if = {
+			limit = {
+				has_country_flag = rs_running
+				has_country_flag = rs_profile_beispiel
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = rs_done_beispiel_m1 }
+					num_of_cities = 10
+				}
+				set_country_flag = rs_done_beispiel_m1
+				set_variable = { which = rs_split_beispiel_m1 which = rs_months }
+				log = "[RS] MILESTONE beispiel m1 [Root.rs_months.GetValue]"
+				if = {
+					limit = { NOT = { has_country_flag = rs_notify_off } }
+					country_event = { id = rs.101 }
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = rs_done_beispiel_m2 }
+					adm_tech = 10
+				}
+				set_country_flag = rs_done_beispiel_m2
+				set_variable = { which = rs_split_beispiel_m2 which = rs_months }
+				log = "[RS] MILESTONE beispiel m2 [Root.rs_months.GetValue]"
+				if = {
+					limit = { NOT = { has_country_flag = rs_notify_off } }
+					country_event = { id = rs.102 }
+				}
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = rs_done_beispiel_m3 }
+					stability = 3
+					prestige = 50
+				}
+				set_country_flag = rs_done_beispiel_m3
+				set_variable = { which = rs_split_beispiel_m3 which = rs_months }
+				log = "[RS] MILESTONE beispiel m3 [Root.rs_months.GetValue]"
+				if = {
+					limit = { NOT = { has_country_flag = rs_notify_off } }
+					country_event = { id = rs.103 }
+				}
+			}
+		}
+		country_event = { id = rs.1 days = 30 }
+	}
+
+	option = {
+		name = rs.1.a
+	}
+}
+
+# ---------- Profil beispiel ----------
+
+# Übersicht mit allen Splits.
+country_event = {
+	id = rs.100
+	title = rs.100.t
+	desc = rs.100.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.100.a
+	}
+}
+
+# Meldung: 10 Provinzen
+country_event = {
+	id = rs.101
+	title = rs.101.t
+	desc = rs.101.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.101.a
+	}
+}
+
+# Meldung: Verwaltungstechnik 10
+country_event = {
+	id = rs.102
+	title = rs.102.t
+	desc = rs.102.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.102.a
+	}
+}
+
+# Meldung: Stabilität 3 und 50 Prestige
+country_event = {
+	id = rs.103
+	title = rs.103.t
+	desc = rs.103.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.103.a
+	}
+}
+

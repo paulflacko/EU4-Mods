@@ -1,0 +1,42 @@
+# Beispielprofil zum Testen. Die echten Profile kommen in Phase 3,
+# sobald die drei Achievements feststehen.
+#
+# Felder:
+#   id            kurz, nur a-z, 0-9 und _, höchstens 24 Zeichen
+#   name_de/en    Anzeigename im Spiel
+#   milestones    Liste der Meilensteine in der Reihenfolge des Runs
+#     trigger     EU4-Skript (Bedingungen des Spielerlandes), wird 1:1 eingesetzt
+#     target_month optional: Zielmonat seit Start, erscheint in der Meldung
+#   checklist     optional: EU4-Skript, erscheint im allow-Block der Checkliste
+
+id: beispiel
+name_de: "Beispiel-Run"
+name_en: "Example run"
+description_de: "Testprofil mit einfachen Meilensteinen."
+description_en: "Test profile with simple milestones."
+
+milestones:
+  - id: m1
+    name_de: "10 Provinzen"
+    name_en: "10 provinces"
+    trigger: |
+      num_of_cities = 10
+    target_month: 60
+
+  - id: m2
+    name_de: "Verwaltungstechnik 10"
+    name_en: "Administrative tech 10"
+    trigger: |
+      adm_tech = 10
+
+  - id: m3
+    name_de: "Stabilität 3 und 50 Prestige"
+    name_en: "Stability 3 and 50 prestige"
+    trigger: |
+      stability = 3
+      prestige = 50
+
+checklist: |
+  num_of_cities = 25
+  adm_tech = 15
+  stability = 3

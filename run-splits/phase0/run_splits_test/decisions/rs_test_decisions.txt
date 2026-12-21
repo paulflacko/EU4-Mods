@@ -1,0 +1,84 @@
+# Run-Splits Phase-0-Test: drei Entscheidungen, nur fuer den Spieler sichtbar.
+# Prueft: Monatszaehler, Variablen-Anzeige, log-Effekt, gruen/rote Bedingungen.
+
+country_decisions = {
+
+	# Startet den Monatszaehler.
+	rs_test_start = {
+		major = yes
+		potential = {
+			ai = no
+			NOT = { has_country_flag = rs_test_running }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_country_flag = rs_test_running
+			set_variable = { which = rs_months value = 0 }
+			log = "[RS] Test gestartet"
+			country_event = { id = rs_test.1 days = 30 }
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Zeigt den Zaehlerstand im Event-Text (Test 1: Variablen-Anzeige).
+	rs_test_show = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_test_running
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			country_event = { id = rs_test.2 }
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Test 4: Die Engine soll jede Bedingung im Tooltip gruen oder rot faerben.
+	rs_test_checklist = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_test_running
+		}
+		allow = {
+			num_of_cities = 5
+			stability = 1
+			adm_tech = 5
+		}
+		effect = {
+			log = "[RS] Checkliste erfuellt"
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Beendet den Test und setzt alles zurueck.
+	rs_test_stop = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_test_running
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_country_flag = rs_test_running
+			log = "[RS] Test beendet nach [Root.rs_months.GetValue] Monaten"
+			set_variable = { which = rs_months value = 0 }
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
