@@ -1,0 +1,96 @@
+# Run-Splits: Events. ERZEUGT von tools/generate.py, nicht von Hand bearbeiten.
+
+namespace = rs
+
+# Verstecktes Monats-Event: Zähler +1, Meilensteine prüfen, sich selbst neu einplanen.
+# Die Kette läuft, solange ein Profil gewählt ist. Das Flag rs_tick verhindert,
+# dass zwei Ketten parallel zählen: lief vor weniger als 25 Tagen schon ein Tick,
+# feuert dieses Event nicht und plant sich auch nicht neu ein.
+country_event = {
+	id = rs.1
+	title = rs.1.t
+	desc = rs.1.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	hidden = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_country_flag = rs_profile_selected
+		NOT = {
+			AND = {
+				has_country_flag = rs_tick
+				NOT = { had_country_flag = { flag = rs_tick days = 25 } }
+			}
+		}
+	}
+
+	immediate = {
+		clr_country_flag = rs_tick
+		set_country_flag = rs_tick
+		if = {
+			limit = { has_country_flag = rs_running }
+			change_variable = { which = rs_months value = 1 }
+		}
+{% for p in profiles %}
+		if = {
+			limit = {
+				has_country_flag = rs_running
+				has_country_flag = rs_profile_{{ p.id }}
+			}
+{% for m in p.milestones %}
+			if = {
+				limit = {
+					NOT = { has_country_flag = rs_done_{{ p.id }}_{{ m.id }} }
+					{{ m.trigger | tabindent(5) }}
+				}
+				set_country_flag = rs_done_{{ p.id }}_{{ m.id }}
+				set_variable = { which = rs_split_{{ p.id }}_{{ m.id }} which = rs_months }
+				log = "[RS] MILESTONE {{ p.id }} {{ m.id }} [Root.rs_months.GetValue]"
+				if = {
+					limit = { NOT = { has_country_flag = rs_notify_off } }
+					country_event = { id = rs.{{ notify_id[p.id ~ '.' ~ m.id] }} }
+				}
+			}
+{% endfor %}
+		}
+{% endfor %}
+		country_event = { id = rs.1 days = 30 }
+	}
+
+	option = {
+		name = rs.1.a
+	}
+}
+
+{% for p in profiles %}
+# ---------- Profil {{ p.id }} ----------
+
+# Übersicht mit allen Splits.
+country_event = {
+	id = rs.{{ overview_id[p.id] }}
+	title = rs.{{ overview_id[p.id] }}.t
+	desc = rs.{{ overview_id[p.id] }}.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.{{ overview_id[p.id] }}.a
+	}
+}
+
+{% for m in p.milestones %}
+# Meldung: {{ m.name_de }}
+country_event = {
+	id = rs.{{ notify_id[p.id ~ '.' ~ m.id] }}
+	title = rs.{{ notify_id[p.id ~ '.' ~ m.id] }}.t
+	desc = rs.{{ notify_id[p.id ~ '.' ~ m.id] }}.d
+	picture = BAD_WITH_MONARCH_eventPicture
+	is_triggered_only = yes
+
+	option = {
+		name = rs.{{ notify_id[p.id ~ '.' ~ m.id] }}.a
+	}
+}
+
+{% endfor %}
+{% endfor %}

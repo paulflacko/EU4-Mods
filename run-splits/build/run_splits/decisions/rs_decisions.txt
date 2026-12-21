@@ -1,0 +1,169 @@
+# Run-Splits: Entscheidungen. ERZEUGT von tools/generate.py, nicht von Hand bearbeiten.
+
+country_decisions = {
+
+	# Profil wählen: Beispiel-Run
+	rs_select_beispiel = {
+		major = yes
+		potential = {
+			ai = no
+			NOT = { has_country_flag = rs_profile_selected }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			set_country_flag = rs_profile_selected
+			set_country_flag = rs_profile_beispiel
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Run-Start oder Segment-Start: Zähler auf 0, alte Splits löschen.
+	rs_start = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_profile_selected
+			NOT = { has_country_flag = rs_running }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			if = {
+				limit = { has_country_flag = rs_profile_beispiel }
+				clr_country_flag = rs_done_beispiel_m1
+				set_variable = { which = rs_split_beispiel_m1 value = 0 }
+				clr_country_flag = rs_done_beispiel_m2
+				set_variable = { which = rs_split_beispiel_m2 value = 0 }
+				clr_country_flag = rs_done_beispiel_m3
+				set_variable = { which = rs_split_beispiel_m3 value = 0 }
+				log = "[RS] START beispiel"
+			}
+			set_country_flag = rs_running
+			set_variable = { which = rs_months value = 0 }
+			# Tick-Kette nur starten, wenn keine mehr läuft (letzter Tick vor über 35 Tagen).
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_country_flag = rs_tick }
+						had_country_flag = { flag = rs_tick days = 35 }
+					}
+				}
+				country_event = { id = rs.1 days = 30 }
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Übersicht: Beispiel-Run
+	rs_overview_beispiel = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_profile_beispiel
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			country_event = { id = rs.100 }
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Checkliste: Beispiel-Run. Die Engine färbt jede Bedingung im allow-Block.
+	rs_checklist_beispiel = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_profile_beispiel
+		}
+		allow = {
+			num_of_cities = 25
+			adm_tech = 15
+			stability = 3
+		}
+		effect = {
+			log = "[RS] CHECKLIST beispiel erfuellt bei Monat [Root.rs_months.GetValue]"
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Meldungen bei erreichten Meilensteinen an- oder ausschalten.
+	rs_notify_toggle = {
+		potential = {
+			ai = no
+			has_country_flag = rs_profile_selected
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			if = {
+				limit = { has_country_flag = rs_notify_off }
+				clr_country_flag = rs_notify_off
+			}
+			else = {
+				set_country_flag = rs_notify_off
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Lauf beenden: Splits ins game.log schreiben, Übersicht zeigen.
+	rs_stop = {
+		major = yes
+		potential = {
+			ai = no
+			has_country_flag = rs_running
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_country_flag = rs_running
+			if = {
+				limit = { has_country_flag = rs_profile_beispiel }
+				log = "[RS] SPLIT beispiel m1 [Root.rs_split_beispiel_m1.GetValue]"
+				log = "[RS] SPLIT beispiel m2 [Root.rs_split_beispiel_m2.GetValue]"
+				log = "[RS] SPLIT beispiel m3 [Root.rs_split_beispiel_m3.GetValue]"
+				log = "[RS] END beispiel [Root.rs_months.GetValue]"
+				country_event = { id = rs.100 }
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+
+	# Profil wechseln: nur wenn kein Lauf aktiv ist.
+	rs_change_profile = {
+		potential = {
+			ai = no
+			has_country_flag = rs_profile_selected
+			NOT = { has_country_flag = rs_running }
+		}
+		allow = {
+			always = yes
+		}
+		effect = {
+			clr_country_flag = rs_profile_selected
+			clr_country_flag = rs_profile_beispiel
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
